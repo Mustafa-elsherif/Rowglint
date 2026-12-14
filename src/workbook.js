@@ -63,7 +63,7 @@ export function workbook(report) {
     'xl/workbook.xml': '<workbook xmlns="' + main + '" xmlns:r="' + rel + '"><sheets><sheet name="Comparison" sheetId="1" r:id="rId1"/></sheets></workbook>',
     'xl/_rels/workbook.xml.rels': edge('worksheet','worksheets/sheet1.xml'),
     'xl/worksheets/sheet1.xml': '<worksheet xmlns="' + main + '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews>' +
-      '<cols><col min="1" max="8" width="16" customWidth="1"/><col min="9" max="9" width="20" customWidth="1"/></cols>' +
+      '<cols><col min="1" max="8" width="24" customWidth="1"/></cols>' +
       '<sheetData>' + title + rows.join('') + '</sheetData><autoFilter ref="A1:H' + (rows.length + 1) + '"/></worksheet>'
   })
 }

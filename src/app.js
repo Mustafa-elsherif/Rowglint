@@ -108,6 +108,17 @@ function panel(id) {
       fill(text,formats[type],false,0,file.name)
     } catch (error) { if (stamp === revision) message(title + ' · ' + error.message) }
   }
+  area.onpaste = event => {
+    const text = event.clipboardData?.getData('text/plain')
+    if (!text || text.length < 4096) return
+    event.preventDefault()
+    const next = area.value.slice(0,area.selectionStart) + text + area.value.slice(area.selectionEnd)
+    if (next.length > LIMIT || new TextEncoder().encode(next).length > LIMIT)
+      return message(title + ' · Paste at most 4 MiB.')
+    // Avoid the per-line insertion cost of the browser editing pipeline.
+    area.setRangeText(text,area.selectionStart,area.selectionEnd,'end')
+    area.dispatchEvent(new InputEvent('input',{inputType:'insertFromPaste'}))
+  }
   area.oninput = event => {
     get('.filename').textContent = ''
     if (event.inputType === 'insertFromPaste' && format.value === 'lines' && area.value.includes('\t'))
@@ -141,13 +152,14 @@ function run(changedRule) {
     panels.a.area.focus()
     return message('Paste a list or choose Try example to get started.')
   }
-  const prior = report
-  invalidate(false)
+  worker?.terminate()
+  message()
   loading(true)
   function failure(reason) {
     loading(false)
     message(reason)
-    if (prior) { report = prior; rules = prior.rules; render() }
+    invalidate()
+    message(reason)
   }
   try { worker = new Worker(workerUrl) }
   catch { return failure('Workers are unavailable. Open the downloaded HTML in a current browser.') }
@@ -155,7 +167,7 @@ function run(changedRule) {
   worker.onmessage = ({ data }) => {
     loading(false)
     if (data.error) {
-      if (report) { message(data.error); $('error').scrollIntoView({block:'center'}) }
+      if (data.exportFailed) { message(data.error); $('error').scrollIntoView({block:'center'}) }
       else failure(data.error)
       return
     }
@@ -195,7 +207,8 @@ function render() {
     $('summary').append(box)
   }
   $('status').textContent = [a.total + ' in A', b.total + ' in B', ...Array.from($('summary').children, el=>el.innerText)].join(', ')
-  $('gain').textContent = gains.all ? 'All options together could add ' + gains.all + ' more pair' + (gains.all===1?'':'s') :
+  $('gain').textContent = gains.all < 0 ? 'All options together would lose ' + -gains.all + ' pairs' :
+    gains.all ? 'All options together could add ' + gains.all + ' more pair' + (gains.all===1?'':'s') :
     'No additional pairs from the remaining options'
   $('rules').replaceChildren()
   for (const rule of RULES) {
@@ -206,7 +219,7 @@ function render() {
       run(rule)
     })
     button.id = rule
-    button.append(element('b',active ? '✓' : '+' + (gains[rule] || 0)))
+    button.append(element('b',active ? '✓' : (gains[rule] < 0 ? '' : '+') + (gains[rule] || 0)))
     $('rules').append(button)
   }
   const notes = []
@@ -250,7 +263,9 @@ function draw() {
     for (const record of [item.a,item.b]) {
       const cell = tr.insertCell()
       if (!record) { cell.textContent = '—'; continue }
-      const key = element('span',record.key.slice(0,256) || '(empty)','clip')
+      const display = record.key.slice(0,256).replace(/[\u200B\u2060\uFEFF]/gu,'⟦·⟧')
+        .replace(/\t/g,'⇥').replace(/\n/g,'↵').replace(/^\s+|\s+$/gu, s=>'␣'.repeat(s.length))
+      const key = element('span',display || '(empty)','clip')
       key.dir = 'auto'
       cell.append(key,element('small','Record ' + record.row))
     }

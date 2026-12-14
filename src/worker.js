@@ -10,5 +10,5 @@ self.onmessage = ({data}) => {
       report = compare(data.inputs, data.rules)
       self.postMessage({ report })
     }
-  } catch (error) { self.postMessage({ error: error.message }) }
+  } catch (error) { self.postMessage({ error: error.message, exportFailed: Boolean(data.format) }) }
 }

@@ -141,12 +141,13 @@ export function compare(inputs, rules = [], forecasts = true) {
   const left = a.rows.filter(item => usable(item.key))
   const right = b.rows.filter(item => usable(item.key))
   const exact = pair(left, right, [])
-  const { hits, left: onlyA, right: onlyB } = pair(exact.left, exact.right, rules)
+  const { hits, left: onlyA, right: onlyB } = rules.length ? pair(exact.left, exact.right, rules)
+    : { hits: [], left: exact.left, right: exact.right }
   const gains = {}
-  if (forecasts && onlyA.length && onlyB.length) {
+  if (forecasts && exact.left.length && exact.right.length) {
     for (const rule of [...RULES, 'all']) {
       if (!rules.includes(rule))
-        gains[rule] = pair(onlyA, onlyB, rule === 'all' ? RULES : [...rules, rule], true)
+        gains[rule] = pair(exact.left, exact.right, rule === 'all' ? RULES : [...rules, rule], true) - hits.length
     }
   }
   const countsA = countKeys(left, rules), countsB = countKeys(right, rules)
