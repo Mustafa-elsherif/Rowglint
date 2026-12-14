@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@HASH@'; style-src 'unsafe-inline'; worker-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Reconcile two lists offline. Count every duplicate and see which invisible differences are getting in the way.">
+<title>Rowglint · Compare two lists offline</title>
+<link rel="icon" href="@ICON@">
+<style>@STYLE@</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 9"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.1 2.4c-1.2.8-1.5 1-1.5 2.6m0 3h.01"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q1 9 9 9-8 1-9 9-1-8-9-9 8-1 9-9Zm9-2v6m-3-3h6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4q0-2-2-2H5Q2 2 2 5v8q0 2 2 2h1"/></symbol>
+</defs></svg>
+<header><div class="wrap line"><div class="brand"><img src="@ICON@" width="36" height="36" alt="">Rowglint</div>
+<div class="line nav"><span class="local">@i-lock@ Offline &amp; private</span><button id="helpBtn">@i-help@ How it works</button></div></div></header>
+<main class="wrap">
+<section class="line intro">
+<div><h1>Compare two lists<span>.</span></h1>
+<p>Find missing rows, account for duplicates and spot hidden differences.</p></div>
+<div class="line"><button id="resetBtn">@i-reset@ Clear</button><button class="outline" id="sample">@i-play@ Try example</button></div>
+</section>
+<div id="sources"></div>
+<template id="panel">
+<section class="panel">
+<div class="line head"><div class="line"><span class="letter"></span><h2></h2><small class="filename"></small></div>
+<button class="fileBtn">@i-upload@ Open file</button><input hidden type="file" accept=".txt,.csv,.tsv,text/plain,text/csv"></div>
+<div class="pad"><div class="gutter" aria-hidden="true"></div><textarea autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off" placeholder="Paste a column or drop a file here…"></textarea></div>
+<div class="line config">
+<select class="format"><option value="lines">Lines</option><option value="csv">CSV</option><option value="tsv">Tabs</option><option value="semicolon">Semicolon</option></select>
+<label><input class="header" type="checkbox"> Header</label><label class="field">Key <select class="column"><option value="0">1</option></select></label>
+</div></section>
+</template>
+<div class="line actions"><span id="hint">TXT, CSV or TSV · 50,000 rows per list · 4 MiB each</span>
+<button class="primary" id="compare">Compare lists @i-arrow@</button></div>
+<div role="alert" id="error" hidden></div>
+<div role="status" class="sr" id="status"></div>
+<section id="results" aria-label="Comparison results" tabindex="-1" hidden>
+<div class="line"><h2>Results</h2><div class="line exports"><button id="xlsx" class="outline">Save XLSX</button><button id="json" class="outline">Full JSON</button></div></div>
+<div id="summary"></div>
+<div class="lens"><div class="line"><h3>@i-spark@ Match options</h3><span id="gain"></span></div><div id="rules"></div></div>
+<div id="warning"></div>
+<div class="line toolbar"><div id="filters"></div><input type="search" placeholder="Search keys…" aria-label="Search keys" id="search"></div>
+<div class="table"><table><thead><tr><th scope="col">Outcome</th><th scope="col">List A</th><th scope="col">List B</th><th scope="col">Trace</th></tr></thead><tbody id="body"></tbody></table>
+<div class="line pagination"><span id="range"></span><div class="line"><button id="prev">Back</button><button id="next">Next</button></div></div></div>
+<div class="line under"><small>Files include all results. JSON includes every source column.</small><button id="copyKeys">@i-copy@ Copy leftovers</button></div>
+</section>
+<footer class="line"><span>Rowglint · v@VERSION@</span><span>Runs on this device · No uploads or saved history</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="line"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close">✕</button></div><div id="details"></div></dialog>
+<template id="instructions">
+<p>Paste one item per line or open a UTF-8 text file. Tab-separated pastes switch to Tabs. For CSV pasted as text, select CSV. Mark a header if the first record contains titles. Choose one key column for each list.</p>
+<h3>Every row gets one chance</h3>
+<p>Compare with Ctrl / ⌘ + Enter. Exact text pairs go first. Among equal keys, the first A takes the first available B. Other columns are context only. Review repeats before acting on them.</p>
+<h3>Preview before changing the rules</h3>
+<p>Each + number forecasts extra pairs from adding that rule now. Gains can overlap. Trim removes outer whitespace, case uses lowercase, hidden strips U+200B, U+2060 and U+FEFF, and Unicode uses NFC. Rules can merge different IDs. Blank keys always stay separate.</p>
+<h3>Follow a row</h3>
+<p>Choose View to inspect original fields and character codes. Record numbers include the header. Editor numbers count physical lines. Copy leftovers takes visible-filter A and B keys across all pages, one per line, with no labels. Paste only into a plain text editor. For spreadsheets use Save XLSX.</p>
+<p>Everything runs here. Close the tab to discard the session. Browser history restoration, your clipboard and saved files remain under your control.</p>
+</template>
+<noscript>Enable JavaScript in a current browser to compare lists locally.</noscript>
+<script>@SCRIPT@</script>
+</body></html>
