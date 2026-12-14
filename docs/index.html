@@ -1,0 +1,736 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Mustafa ElSherif
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6hsfl8VOXw2VksGzLnCV7RqqrzOHfzEjbedZsX2uMyg='; style-src 'unsafe-inline'; worker-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Reconcile two lists offline. Count every duplicate and see which invisible differences are getting in the way.">
+<title>Rowglint · Compare two lists offline</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjE0IiBmaWxsPSIjMjkyNTNlIi8+CjxwYXRoIGQ9Ik05IDE0YTQgNCAwIDAgMSA0LTRoMTVsLTYgOGgtOWE0IDQgMCAwIDEtNC00WiIgZmlsbD0iI2I0YTVmZiIvPgo8cGF0aCBkPSJNOSAyNGE0IDQgMCAwIDEgNC00aDhsLTYgOGgtMmE0IDQgMCAwIDEtNC00WiIgZmlsbD0iI2I0YTVmZiIvPgo8cGF0aCBkPSJNMzkgMzRhNCA0IDAgMCAxLTQgNEgyMGw2LThoOWE0IDQgMCAwIDEgNCA0WiIgZmlsbD0iI2ZmYWM3NiIvPgo8cGF0aCBkPSJNMzkgMjRhNCA0IDAgMCAxLTQgNGgtOGw2LThoMmE0IDQgMCAwIDEgNCA0WiIgZmlsbD0iI2ZmYWM3NiIvPgo8cGF0aCBkPSJNMzQgN3EuOCA2LjIgNyA3LTYuMi44LTcgNy0uOC02LjItNy03IDYuMi0uOCA3LTdaIiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPgo=">
+<style>*{box-sizing:border-box}
+:root{font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#27243b;background:#f8f8fb;--ink:#27243b;--muted:#635f76;--border:#dedde7;--accent:#5740ce;--mono:"Cascadia Mono",Consolas,monospace}
+body,h1,h2,h3,p{margin:0}
+[hidden],.symbols{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.wrap{width:min(1110px,92%);margin:auto}
+.line,.brand,h3,.local,button,label,#rules,#filters{display:flex;align-items:center;gap:9px}
+.line{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--border)}
+header>.line{height:72px}
+.brand{font-size:24px;font-weight:740;letter-spacing:-1.1px;gap:11px}
+.local{font-size:13px;color:#25604f;background:#e8f6f0;border-radius:20px;padding:5px 11px;gap:6px}
+.nav{gap:22px}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=search]{background:transparent;border:1px solid transparent;font-weight:600;font-size:14px;border-radius:9px;min-height:36px;padding:6px 11px;cursor:pointer}
+button{justify-content:center;white-space:nowrap}
+button:hover,select:hover{background:#efedf8;color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+button.outline,select,input[type=search]{border-color:var(--border);background:white}
+button.outline:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:white;min-height:46px;padding:10px 22px;font-size:16px;box-shadow:0 3px 6px #39299422;gap:18px}
+button.primary:hover{background:#402aa9}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+.primary svg{width:21px;height:21px}
+:focus-visible{outline:3px solid #866bff;outline-offset:2px}
+.intro{margin:36px 0 26px;align-items:end}
+h1{font-size:clamp(31px,4vw,43px);line-height:1.16;letter-spacing:-1.9px;font-weight:735}
+h1 span{color:#eb7746}
+p{color:var(--muted);margin-top:8px;font-size:16px}
+#sample{color:var(--accent)}
+#sources,#summary{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel,.table,.lens{min-width:0;border:1px solid var(--border);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 9px #26223e06}
+.panel:focus-within,.panel.drag{border-color:#8773ec;box-shadow:0 0 0 3px #6745ed12}
+.panel.drag{background:#f3f0ff}
+.head,.config,.pagination{padding:11px 16px}
+.head>.line,.config label{min-width:0}
+.letter{display:grid;place-items:center;border-radius:8px;width:30px;height:30px;font-weight:750;font-size:16px;flex:none}
+.letter,.a{background:#ece9ff;color:#5035be}
+.panel+ .panel .letter,.b{background:#ffebdb;color:#983b0b}
+h2{font-size:24px;letter-spacing:-.65px;white-space:nowrap}
+.head h2{font-size:17px;letter-spacing:-.3px}
+.fileBtn{color:var(--muted)}
+.filename,.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad{position:relative;background:linear-gradient(to right,#fafafd 46px,white 46px);border-block:1px solid #eeedf4}
+.gutter,textarea{font:15px/25px var(--mono);padding:14px 0;height:210px}
+.gutter{position:absolute;inset:0 auto 0 0;width:46px;text-align:right;padding-right:13px;white-space:pre;overflow:hidden;color:#757187;font-size:13px;pointer-events:none}
+textarea{resize:none;color:inherit;width:calc(100% - 46px);margin-left:46px;display:block;outline:0!important;background:none;border:0;padding-inline:14px;tab-size:12}
+textarea::placeholder{color:#777284;font:15px/25px "Segoe UI",system-ui,sans-serif}
+.config{justify-content:start;gap:18px}
+label{font-size:14px;color:#504d62;gap:6px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+select{min-height:32px;font-weight:500;max-width:100%;padding:4px 6px;color:var(--ink);font-size:13px}
+.field{margin-left:auto}
+.column{max-width:160px;min-width:0}
+.actions{margin:19px 0 28px}
+#hint,small,footer,#gain,.pagination,#warning{color:var(--muted);font-size:13px}
+footer{padding:22px 0 36px;border-top:1px solid var(--border);margin-top:32px}
+#error,#warning:not(:empty){padding:12px 16px;border-radius:10px;background:#ffefd9;color:#783909;margin:12px 0}
+#results{border-top:1px solid var(--border);padding-top:24px;scroll-margin-top:14px;outline:none}
+#summary{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:16px 0}
+.metric{padding:12px 18px;font-weight:600;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:3px}
+.metric strong{font-size:25px;letter-spacing:-1px}
+.exact{background:#def4ec;color:#16634d}
+.adjusted{background:#e1edff;color:#284d8d}
+.empty{background:#ecebf2;color:#574d6d}
+.lens{padding:15px 18px}
+h3{font-size:16px;letter-spacing:-.2px}
+h3 svg{color:var(--accent);height:21px;width:21px}
+#rules,#filters,.toolbar{flex-wrap:wrap}
+#rules{margin-top:12px}
+#rules button{border-color:var(--border);font-weight:500}
+#rules b{color:var(--accent);font-size:13px}
+#rules [aria-pressed=true]{background:#ece9ff;border-color:#907def;color:#482cb2}
+.toolbar{margin:18px 0 10px}
+#filters{gap:3px}
+#filters button{padding:6px 10px}
+#filters [aria-pressed=true]{background:var(--ink);color:white}
+input[type=search]{font-weight:400;cursor:text;width:185px}
+table{border-collapse:collapse;text-align:left;width:100%;table-layout:fixed}
+th,td{padding:11px 16px;border-bottom:1px solid #eeeef4}
+th{background:#f2f2f8;font-size:13px;color:#59576b}
+th:first-child{width:19%}th:last-child{width:90px}
+td{font:14px/1.5 var(--mono);overflow-wrap:anywhere}
+td small{display:block;font:12px/1.5 "Segoe UI",system-ui,sans-serif}
+td button{color:var(--accent);font-family:"Segoe UI",system-ui,sans-serif;padding:4px}
+.badge{font:600 13px/1.6 "Segoe UI",system-ui,sans-serif;border-radius:6px;padding:3px 8px;display:inline-block}
+td .clip{display:block;unicode-bidi:isolate;white-space:pre}
+.under{margin-top:10px}
+dialog{width:min(92%,570px);border:0;border-radius:18px;color:inherit;padding:22px 26px;box-shadow:0 25px 60px #19163338;overflow-wrap:anywhere}
+dialog::backdrop{background:#211b3c66}
+dialog h3{margin-top:20px}
+dialog p{font-size:15px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--mono);background:#f4f3fa;border-radius:8px;padding:12px;max-height:210px;overflow:auto}
+@media(max-width:850px){
+.intro{align-items:start;flex-direction:column;margin:26px 0 16px}
+.config{gap:10px;padding:10px}.column{max-width:100px}
+.metric{padding:10px;font-size:14px}
+}
+@media(max-width:740px){
+header>.line{height:62px}.nav{gap:0}.local{display:none}
+#sources{grid-template-columns:1fr;gap:12px}
+textarea,.gutter{height:135px;padding-block:7px}
+.head{padding:7px 10px}
+.actions,.under,footer,.lens>.line{flex-direction:column;align-items:stretch}
+#hint{text-align:center}.actions{margin-top:12px;gap:12px}
+#summary{grid-template-columns:repeat(2,1fr)}
+th,td{padding:8px 5px;font-size:12px}th:first-child{width:24%}th:last-child{width:50px}
+.badge{padding:2px 4px;font-size:11px}td button{font-size:13px}
+#rules button,#filters button,button.outline{padding:5px 7px;font-size:13px}
+input[type=search]{width:100%}footer{text-align:center}
+}
+@media(max-width:410px){.config{flex-wrap:wrap}.field{margin-left:0}.brand{font-size:21px}.lens{padding:12px}.head h2{font-size:15px}}
+</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 9"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.1 2.4c-1.2.8-1.5 1-1.5 2.6m0 3h.01"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q1 9 9 9-8 1-9 9-1-8-9-9 8-1 9-9Zm9-2v6m-3-3h6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4q0-2-2-2H5Q2 2 2 5v8q0 2 2 2h1"/></symbol>
+</defs></svg>
+<header><div class="wrap line"><div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjE0IiBmaWxsPSIjMjkyNTNlIi8+CjxwYXRoIGQ9Ik05IDE0YTQgNCAwIDAgMSA0LTRoMTVsLTYgOGgtOWE0IDQgMCAwIDEtNC00WiIgZmlsbD0iI2I0YTVmZiIvPgo8cGF0aCBkPSJNOSAyNGE0IDQgMCAwIDEgNC00aDhsLTYgOGgtMmE0IDQgMCAwIDEtNC00WiIgZmlsbD0iI2I0YTVmZiIvPgo8cGF0aCBkPSJNMzkgMzRhNCA0IDAgMCAxLTQgNEgyMGw2LThoOWE0IDQgMCAwIDEgNCA0WiIgZmlsbD0iI2ZmYWM3NiIvPgo8cGF0aCBkPSJNMzkgMjRhNCA0IDAgMCAxLTQgNGgtOGw2LThoMmE0IDQgMCAwIDEgNCA0WiIgZmlsbD0iI2ZmYWM3NiIvPgo8cGF0aCBkPSJNMzQgN3EuOCA2LjIgNyA3LTYuMi44LTcgNy0uOC02LjItNy03IDYuMi0uOCA3LTdaIiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPgo=" width="36" height="36" alt="">Rowglint</div>
+<div class="line nav"><span class="local"><svg aria-hidden="true"><use href="#lock"/></svg> Offline &amp; private</span><button id="helpBtn"><svg aria-hidden="true"><use href="#help"/></svg> How it works</button></div></div></header>
+<main class="wrap">
+<section class="line intro">
+<div><h1>Compare two lists<span>.</span></h1>
+<p>Find missing rows, account for duplicates and spot hidden differences.</p></div>
+<div class="line"><button id="resetBtn"><svg aria-hidden="true"><use href="#reset"/></svg> Clear</button><button class="outline" id="sample"><svg aria-hidden="true"><use href="#play"/></svg> Try example</button></div>
+</section>
+<div id="sources"></div>
+<template id="panel">
+<section class="panel">
+<div class="line head"><div class="line"><span class="letter"></span><h2></h2><small class="filename"></small></div>
+<button class="fileBtn"><svg aria-hidden="true"><use href="#upload"/></svg> Open file</button><input hidden type="file" accept=".txt,.csv,.tsv,text/plain,text/csv"></div>
+<div class="pad"><div class="gutter" aria-hidden="true"></div><textarea autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off" placeholder="Paste a column or drop a file here…"></textarea></div>
+<div class="line config">
+<select class="format"><option value="lines">Lines</option><option value="csv">CSV</option><option value="tsv">Tabs</option><option value="semicolon">Semicolon</option></select>
+<label><input class="header" type="checkbox"> Header</label><label class="field">Key <select class="column"><option value="0">1</option></select></label>
+</div></section>
+</template>
+<div class="line actions"><span id="hint">TXT, CSV or TSV · 50,000 rows per list · 4 MiB each</span>
+<button class="primary" id="compare">Compare lists <svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+<div role="alert" id="error" hidden></div>
+<div role="status" class="sr" id="status"></div>
+<section id="results" aria-label="Comparison results" tabindex="-1" hidden>
+<div class="line"><h2>Results</h2><div class="line exports"><button id="xlsx" class="outline">Save XLSX</button><button id="json" class="outline">Full JSON</button></div></div>
+<div id="summary"></div>
+<div class="lens"><div class="line"><h3><svg aria-hidden="true"><use href="#spark"/></svg> Match options</h3><span id="gain"></span></div><div id="rules"></div></div>
+<div id="warning"></div>
+<div class="line toolbar"><div id="filters"></div><input type="search" placeholder="Search keys…" aria-label="Search keys" id="search"></div>
+<div class="table"><table><thead><tr><th scope="col">Outcome</th><th scope="col">List A</th><th scope="col">List B</th><th scope="col">Trace</th></tr></thead><tbody id="body"></tbody></table>
+<div class="line pagination"><span id="range"></span><div class="line"><button id="prev">Back</button><button id="next">Next</button></div></div></div>
+<div class="line under"><small>Files include all results. JSON includes every source column.</small><button id="copyKeys"><svg aria-hidden="true"><use href="#copy"/></svg> Copy leftovers</button></div>
+</section>
+<footer class="line"><span>Rowglint · v1.0.0</span><span>Runs on this device · No uploads or saved history</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="line"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close">✕</button></div><div id="details"></div></dialog>
+<template id="instructions">
+<p>Paste one item per line or open a UTF-8 text file. Tab-separated pastes switch to Tabs. For CSV pasted as text, select CSV. Mark a header if the first record contains titles. Choose one key column for each list.</p>
+<h3>Every row gets one chance</h3>
+<p>Compare with Ctrl / ⌘ + Enter. Exact text pairs go first. Among equal keys, the first A takes the first available B. Other columns are context only. Review repeats before acting on them.</p>
+<h3>Preview before changing the rules</h3>
+<p>Each + number forecasts extra pairs from adding that rule now. Gains can overlap. Trim removes outer whitespace, case uses lowercase, hidden strips U+200B, U+2060 and U+FEFF, and Unicode uses NFC. Rules can merge different IDs. Blank keys always stay separate.</p>
+<h3>Follow a row</h3>
+<p>Choose View to inspect original fields and character codes. Record numbers include the header. Editor numbers count physical lines. Copy leftovers takes visible-filter A and B keys across all pages, one per line, with no labels. Paste only into a plain text editor. For spreadsheets use Save XLSX.</p>
+<p>Everything runs here. Close the tab to discard the session. Browser history restoration, your clipboard and saved files remain under your control.</p>
+</template>
+<noscript>Enable JavaScript in a current browser to compare lists locally.</noscript>
+<script>'use strict';
+const LIMIT = 4 * 1024 * 1024
+const RULES = ['trim', 'case', 'invisible', 'unicode']
+const hidden = /[\u200B\u2060\uFEFF]/gu
+const separators = { csv: ',', tsv: '\t', semicolon: ';' }
+
+function decode(bytes) {
+  if (bytes.byteLength > LIMIT) throw Error('Use a file up to 4 MiB.')
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes) }
+  catch { throw Error('Save as UTF-8 text and try again.') }
+}
+
+// Strict delimited text. A final record terminator does not create a phantom row.
+function parse(text, format = 'lines') {
+  if (typeof text !== 'string' || text.length > LIMIT || new TextEncoder().encode(text).length > LIMIT)
+    throw Error('Use at most 4 MiB of UTF-8 text per list.')
+  if (text.includes('\0')) throw Error('Binary data detected. Use UTF-8 text.')
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+  if (!text) return []
+  const records = []
+  if (format === 'lines') {
+    let start = 0
+    while (start < text.length) {
+      const end = text.indexOf('\n', start)
+      records.push([text.slice(start, end < 0 ? text.length : end)])
+      if (records.length > 50001) throw Error('Use up to 50,000 data rows.')
+      if (end < 0) break
+      start = end + 1
+    }
+    return records
+  }
+  if (!Object.hasOwn(separators, format)) throw Error('Unknown input format.')
+  const delimiter = separators[format]
+  let i = 0, row = [], fields = 0
+  while (true) {
+    let field = ''
+    if (text[i] === '"') {
+      let start = ++i
+      for (;;) {
+        const end = text.indexOf('"', start)
+        if (end < 0) throw Error('Unclosed quote in record ' + (records.length + 1) + '.')
+        field += text.slice(start, end)
+        i = end + 1
+        if (text[i] !== '"') break
+        field += '"'
+        start = ++i
+      }
+      if (i < text.length && text[i] !== delimiter && text[i] !== '\n')
+        throw Error('Unexpected text after a quote in record ' + (records.length + 1) + '.')
+    } else {
+      const start = i
+      while (i < text.length && text[i] !== delimiter && text[i] !== '\n') {
+        if (text[i] === '"') throw Error('Escape quotes in record ' + (records.length + 1) + ' or use Lines.')
+        i++
+      }
+      field = text.slice(start, i)
+    }
+    row.push(field)
+    if (++fields > 250000 || row.length > 256) throw Error('Limit each list to 250,000 cells and 256 columns.')
+    if (text[i++] === delimiter) continue
+    records.push(row)
+    if (records.length > 50001) throw Error('Use up to 50,000 data rows.')
+    if (i >= text.length) break
+    row = []
+  }
+  return records
+}
+
+function source({ text, format = 'lines', header = false, column = 0 }) {
+  const rows = parse(text, format)
+  const width = rows.reduce((n, row) => Math.max(n, row.length), 1)
+  if (!Number.isInteger(column) || column < 0 || column >= width) throw Error('Choose an available key column.')
+  const names = header ? rows.shift() ?? [] : []
+  if (rows.length > 50000) throw Error('Use up to 50,000 data rows.')
+  return {
+    format, header, column, names, width,
+    uneven: rows.filter(row => row.length !== width).length,
+    rows: rows.map((cells, index) => ({ row: index + (header ? 2 : 1), key: cells[column] ?? '', cells }))
+  }
+}
+
+function normalize(key, rules) {
+  if (rules.includes('invisible')) key = key.replace(hidden, '')
+  if (rules.includes('trim')) key = key.trim()
+  if (rules.includes('case')) key = key.toLowerCase()
+  if (rules.includes('unicode')) key = key.normalize('NFC')
+  return key
+}
+
+function usable(key) {
+  return key.replace(hidden, '').trim().length > 0
+}
+
+// Index queues instead of shifting arrays, even for 50,000 identical keys.
+function pair(left, right, rules, preview = false) {
+  const queues = new Map()
+  const used = new Set()
+  const hits = []
+  const rest = []
+  for (const b of right) {
+    const value = normalize(b.key, rules)
+    let queue = queues.get(value)
+    if (!queue) queues.set(value, queue = { items: [], cursor: 0 })
+    queue.items.push(b)
+  }
+  for (const a of left) {
+    const queue = queues.get(normalize(a.key, rules))
+    if (!queue || queue.cursor === queue.items.length) {
+      if (!preview) rest.push(a)
+      continue
+    }
+    const b = queue.items[queue.cursor++]
+    if (!preview) {
+      used.add(b)
+      hits.push({ a, b, status: rules.length ? 'adjusted' : 'exact' })
+    }
+  }
+  if (preview) {
+    let count = 0
+    for (const queue of queues.values()) count += queue.cursor
+    return count
+  }
+  return { hits, left: rest, right: right.filter(b => !used.has(b)) }
+}
+
+function countKeys(rows, rules) {
+  const counts = new Map()
+  for (const item of rows) {
+    const key = normalize(item.key, rules)
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return counts
+}
+
+function compare(inputs, rules = [], forecasts = true) {
+  if (!Array.isArray(rules) || rules.some(rule => !RULES.includes(rule)))
+    throw Error('Choose known matching rules.')
+  const [a, b] = ['a','b'].map(id => {
+    try { return source(inputs[id]) }
+    catch (error) { throw Error('List ' + id.toUpperCase() + ' · ' + error.message) }
+  })
+  const left = a.rows.filter(item => usable(item.key))
+  const right = b.rows.filter(item => usable(item.key))
+  const exact = pair(left, right, [])
+  const { hits, left: onlyA, right: onlyB } = rules.length ? pair(exact.left, exact.right, rules)
+    : { hits: [], left: exact.left, right: exact.right }
+  const gains = {}
+  if (forecasts && exact.left.length && exact.right.length) {
+    for (const rule of [...RULES, 'all']) {
+      if (!rules.includes(rule))
+        gains[rule] = pair(exact.left, exact.right, rule === 'all' ? RULES : [...rules, rule], true) - hits.length
+    }
+  }
+  const countsA = countKeys(left, rules), countsB = countKeys(right, rules)
+  const items = [
+    ...onlyA.map(a => ({ a, status: 'a' })),
+    ...onlyB.map(b => ({ b, status: 'b' })),
+    ...a.rows.filter(x => !usable(x.key)).map(a => ({ a, status: 'empty' })),
+    ...b.rows.filter(x => !usable(x.key)).map(b => ({ b, status: 'empty' })),
+    ...hits, ...exact.hits
+  ]
+  let repeats = 0
+  for (const item of items) {
+    if (item.status === 'empty') continue
+    const key = normalize((item.a ?? item.b).key, rules)
+    item.countA = countsA.get(key) ?? 0
+    item.countB = countsB.get(key) ?? 0
+    if (item.countA > 1 || item.countB > 1) repeats++
+  }
+  function metadata({rows, ...meta}) { return { ...meta, total: rows.length } }
+  return {
+    schema: 1, rules, gains, a: metadata(a), b: metadata(b),
+    stats: { exact: exact.hits.length, adjusted: hits.length, a: onlyA.length, b: onlyB.length,
+      empty: a.rows.length + b.rows.length - left.length - right.length, repeats },
+    items
+  }
+}
+
+
+
+const $ = id => document.getElementById(id)
+function element(tag, text, className) {
+  const el = document.createElement(tag)
+  if (text != null) el.textContent = text
+  if (className) el.className = className
+  return el
+}
+const names = { exact:'Exact', adjusted:'Adjusted', a:'Only A', b:'Only B', empty:'Blank key' }
+const options = { trim:'Trim edges', case:'Ignore case', invisible:'Strip hidden', unicode:'Unicode NFC' }
+const formats = { csv:'csv', tsv:'tsv', txt:'lines' }
+const sample = ["SKU,Location\nK-18,London\nK-18,Berlin\nC-04,Rome\nM-21,Cairo\nV-72,Tokyo\nD-09,Accra\nF-63,Paris\nP-88,Seoul","Location,Code\nTokyo,V-72\nCairo,m-21\nLondon,K-18\nSeoul,P-88\nParis,F-63\nLima,T-19\nRome,\"C-04 \"\nAccra,D-09"]
+const workerUrl = URL.createObjectURL(new Blob(["const LIMIT = 4 * 1024 * 1024\nconst RULES = ['trim', 'case', 'invisible', 'unicode']\nconst hidden = /[\\u200B\\u2060\\uFEFF]/gu\nconst separators = { csv: ',', tsv: '\\t', semicolon: ';' }\n\nfunction decode(bytes) {\n  if (bytes.byteLength > LIMIT) throw Error('Use a file up to 4 MiB.')\n  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes) }\n  catch { throw Error('Save as UTF-8 text and try again.') }\n}\n\n// Strict delimited text. A final record terminator does not create a phantom row.\nfunction parse(text, format = 'lines') {\n  if (typeof text !== 'string' || text.length > LIMIT || new TextEncoder().encode(text).length > LIMIT)\n    throw Error('Use at most 4 MiB of UTF-8 text per list.')\n  if (text.includes('\\0')) throw Error('Binary data detected. Use UTF-8 text.')\n  text = text.replace(/^\\uFEFF/, '').replace(/\\r\\n?/g, '\\n')\n  if (!text) return []\n  const records = []\n  if (format === 'lines') {\n    let start = 0\n    while (start < text.length) {\n      const end = text.indexOf('\\n', start)\n      records.push([text.slice(start, end < 0 ? text.length : end)])\n      if (records.length > 50001) throw Error('Use up to 50,000 data rows.')\n      if (end < 0) break\n      start = end + 1\n    }\n    return records\n  }\n  if (!Object.hasOwn(separators, format)) throw Error('Unknown input format.')\n  const delimiter = separators[format]\n  let i = 0, row = [], fields = 0\n  while (true) {\n    let field = ''\n    if (text[i] === '\"') {\n      let start = ++i\n      for (;;) {\n        const end = text.indexOf('\"', start)\n        if (end < 0) throw Error('Unclosed quote in record ' + (records.length + 1) + '.')\n        field += text.slice(start, end)\n        i = end + 1\n        if (text[i] !== '\"') break\n        field += '\"'\n        start = ++i\n      }\n      if (i < text.length && text[i] !== delimiter && text[i] !== '\\n')\n        throw Error('Unexpected text after a quote in record ' + (records.length + 1) + '.')\n    } else {\n      const start = i\n      while (i < text.length && text[i] !== delimiter && text[i] !== '\\n') {\n        if (text[i] === '\"') throw Error('Escape quotes in record ' + (records.length + 1) + ' or use Lines.')\n        i++\n      }\n      field = text.slice(start, i)\n    }\n    row.push(field)\n    if (++fields > 250000 || row.length > 256) throw Error('Limit each list to 250,000 cells and 256 columns.')\n    if (text[i++] === delimiter) continue\n    records.push(row)\n    if (records.length > 50001) throw Error('Use up to 50,000 data rows.')\n    if (i >= text.length) break\n    row = []\n  }\n  return records\n}\n\nfunction source({ text, format = 'lines', header = false, column = 0 }) {\n  const rows = parse(text, format)\n  const width = rows.reduce((n, row) => Math.max(n, row.length), 1)\n  if (!Number.isInteger(column) || column < 0 || column >= width) throw Error('Choose an available key column.')\n  const names = header ? rows.shift() ?? [] : []\n  if (rows.length > 50000) throw Error('Use up to 50,000 data rows.')\n  return {\n    format, header, column, names, width,\n    uneven: rows.filter(row => row.length !== width).length,\n    rows: rows.map((cells, index) => ({ row: index + (header ? 2 : 1), key: cells[column] ?? '', cells }))\n  }\n}\n\nfunction normalize(key, rules) {\n  if (rules.includes('invisible')) key = key.replace(hidden, '')\n  if (rules.includes('trim')) key = key.trim()\n  if (rules.includes('case')) key = key.toLowerCase()\n  if (rules.includes('unicode')) key = key.normalize('NFC')\n  return key\n}\n\nfunction usable(key) {\n  return key.replace(hidden, '').trim().length > 0\n}\n\n// Index queues instead of shifting arrays, even for 50,000 identical keys.\nfunction pair(left, right, rules, preview = false) {\n  const queues = new Map()\n  const used = new Set()\n  const hits = []\n  const rest = []\n  for (const b of right) {\n    const value = normalize(b.key, rules)\n    let queue = queues.get(value)\n    if (!queue) queues.set(value, queue = { items: [], cursor: 0 })\n    queue.items.push(b)\n  }\n  for (const a of left) {\n    const queue = queues.get(normalize(a.key, rules))\n    if (!queue || queue.cursor === queue.items.length) {\n      if (!preview) rest.push(a)\n      continue\n    }\n    const b = queue.items[queue.cursor++]\n    if (!preview) {\n      used.add(b)\n      hits.push({ a, b, status: rules.length ? 'adjusted' : 'exact' })\n    }\n  }\n  if (preview) {\n    let count = 0\n    for (const queue of queues.values()) count += queue.cursor\n    return count\n  }\n  return { hits, left: rest, right: right.filter(b => !used.has(b)) }\n}\n\nfunction countKeys(rows, rules) {\n  const counts = new Map()\n  for (const item of rows) {\n    const key = normalize(item.key, rules)\n    counts.set(key, (counts.get(key) ?? 0) + 1)\n  }\n  return counts\n}\n\nfunction compare(inputs, rules = [], forecasts = true) {\n  if (!Array.isArray(rules) || rules.some(rule => !RULES.includes(rule)))\n    throw Error('Choose known matching rules.')\n  const [a, b] = ['a','b'].map(id => {\n    try { return source(inputs[id]) }\n    catch (error) { throw Error('List ' + id.toUpperCase() + ' · ' + error.message) }\n  })\n  const left = a.rows.filter(item => usable(item.key))\n  const right = b.rows.filter(item => usable(item.key))\n  const exact = pair(left, right, [])\n  const { hits, left: onlyA, right: onlyB } = rules.length ? pair(exact.left, exact.right, rules)\n    : { hits: [], left: exact.left, right: exact.right }\n  const gains = {}\n  if (forecasts && exact.left.length && exact.right.length) {\n    for (const rule of [...RULES, 'all']) {\n      if (!rules.includes(rule))\n        gains[rule] = pair(exact.left, exact.right, rule === 'all' ? RULES : [...rules, rule], true) - hits.length\n    }\n  }\n  const countsA = countKeys(left, rules), countsB = countKeys(right, rules)\n  const items = [\n    ...onlyA.map(a => ({ a, status: 'a' })),\n    ...onlyB.map(b => ({ b, status: 'b' })),\n    ...a.rows.filter(x => !usable(x.key)).map(a => ({ a, status: 'empty' })),\n    ...b.rows.filter(x => !usable(x.key)).map(b => ({ b, status: 'empty' })),\n    ...hits, ...exact.hits\n  ]\n  let repeats = 0\n  for (const item of items) {\n    if (item.status === 'empty') continue\n    const key = normalize((item.a ?? item.b).key, rules)\n    item.countA = countsA.get(key) ?? 0\n    item.countB = countsB.get(key) ?? 0\n    if (item.countA > 1 || item.countB > 1) repeats++\n  }\n  function metadata({rows, ...meta}) { return { ...meta, total: rows.length } }\n  return {\n    schema: 1, rules, gains, a: metadata(a), b: metadata(b),\n    stats: { exact: exact.hits.length, adjusted: hits.length, a: onlyA.length, b: onlyB.length,\n      empty: a.rows.length + b.rows.length - left.length - right.length, repeats },\n    items\n  }\n}\n\n// Small, deterministic ZIP writer for five fixed OOXML parts. No user paths.\nconst encoder = new TextEncoder()\nconst crcTable = Uint32Array.from({ length: 256 }, (_, n) => {\n  for (let i = 0; i < 8; i++) n = (n >>> 1) ^ ((n & 1) ? 0xedb88320 : 0)\n  return n\n})\nfunction crc32(bytes) {\n  let crc = -1\n  for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255]\n  return ~crc\n}\nfunction words(...values) {\n  const buffer = new DataView(new ArrayBuffer(2 * values.length))\n  values.forEach((value, i) => buffer.setUint16(i * 2, value, true))\n  return buffer.buffer\n}\nconst uint = n => [n, n >>> 16]\nfunction zip(parts) {\n  let offset = 0\n  const data = [], index = []\n  for (const [path, xml] of Object.entries(parts)) {\n    const name = encoder.encode(path), bytes = encoder.encode(xml)\n    const fields = [20, 0, 0, 0, 33, ...uint(crc32(bytes)), ...uint(bytes.length),\n      ...uint(bytes.length), name.length, 0]\n    data.push(words(0x4b50, 0x0403, ...fields), name, bytes)\n    index.push(words(0x4b50, 0x0201, 20, ...fields, 0, 0, 0, 0, 0, ...uint(offset)), name)\n    offset += 30 + name.length + bytes.length\n  }\n  const size = index.reduce((sum, part) => sum + part.byteLength, 0)\n  const count = index.length / 2\n  return new Blob([...data, ...index, words(0x4b50, 0x0605, 0, 0, count, count, ...uint(size), ...uint(offset), 0)],\n    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })\n}\n\nfunction xmlCell(input) {\n  const value = String(input ?? '')\n  if (value.length > 32767 || /[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\uFFFE\\uFFFF]/u.test(value))\n    throw Error('A key exceeds spreadsheet limits or contains controls. Use JSON instead.')\n  const escaped = value.replace(/_x(?=[\\da-f]{4}_)/gi, '_x005F_x')\n    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')\n  return '<c t=\"inlineStr\"><is><t xml:space=\"preserve\">' + escaped + '</t></is></c>'\n}\n\nfunction workbook(report) {\n  const ns = 'http://schemas.openxmlformats.org/'\n  const main = ns + 'spreadsheetml/2006/main'\n  const rel = ns + 'officeDocument/2006/relationships'\n  const edge = (type, path) => '<Relationships xmlns=\"' + ns + 'package/2006/relationships\"><Relationship Id=\"rId1\" Target=\"' +\n    path + '\" Type=\"' + rel + '/' + type + '\"/></Relationships>'\n  const prefix = 'application/vnd.openxmlformats-officedocument.'\n  const row = cells => '<row>' + cells.map(xmlCell).join('') + '</row>'\n  const title = row(['Status','A record','A key','B record','B key','A count','B count','Enabled rules'])\n  const rules = report.rules.join(', ') || 'exact only'\n  const rows = report.items.map(({status,a,b,countA,countB}) =>\n    row([status === 'a' || status === 'b' ? 'Only ' + status.toUpperCase() : status,\n      a?.row, a?.key, b?.row, b?.key, countA, countB, rules]))\n  return zip({\n    '[Content_Types].xml': '<Types xmlns=\"' + ns + 'package/2006/content-types\">' +\n      '<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>' +\n      '<Override PartName=\"/xl/workbook.xml\" ContentType=\"' + prefix + 'spreadsheetml.sheet.main+xml\"/>' +\n      '<Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"' + prefix + 'spreadsheetml.worksheet+xml\"/></Types>',\n    '_rels/.rels': edge('officeDocument','xl/workbook.xml'),\n    'xl/workbook.xml': '<workbook xmlns=\"' + main + '\" xmlns:r=\"' + rel + '\"><sheets><sheet name=\"Comparison\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>',\n    'xl/_rels/workbook.xml.rels': edge('worksheet','worksheets/sheet1.xml'),\n    'xl/worksheets/sheet1.xml': '<worksheet xmlns=\"' + main + '\"><sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" state=\"frozen\"/></sheetView></sheetViews>' +\n      '<cols><col min=\"1\" max=\"8\" width=\"24\" customWidth=\"1\"/></cols>' +\n      '<sheetData>' + title + rows.join('') + '</sheetData><autoFilter ref=\"A1:H' + (rows.length + 1) + '\"/></worksheet>'\n  })\n}\n\n\n\n\nlet report\nself.onmessage = ({data}) => {\n  try {\n    if (data.format === 'xlsx') self.postMessage({ file: workbook(report) })\n    else if (data.format === 'json') self.postMessage({ file: new Blob([JSON.stringify(report)], {type:'application/json'}) })\n    else {\n      report = compare(data.inputs, data.rules)\n      self.postMessage({ report })\n    }\n  } catch (error) { self.postMessage({ error: error.message, exportFailed: Boolean(data.format) }) }\n}\n"], { type:'text/javascript' }))
+const hint = $('hint').textContent
+const pageSize = 40
+let worker, report, busy = false, page = 0, filter = 'all', rules = []
+let visible = []
+function message(text = '') {
+  $('error').textContent = text
+  $('error').hidden = !text
+}
+function loading(state, label = 'Comparing…') {
+  busy = state
+  for (const id of ['compare','xlsx','json']) $(id).disabled = state
+  $('hint').textContent = state ? label : hint
+  $('results').setAttribute('aria-busy', String(state))
+  if (state) $('status').textContent = label
+}
+function invalidate(reset = true) {
+  worker?.terminate()
+  report = null
+  visible = []
+  loading(false)
+  message()
+  $('results').hidden = true
+  $('body').replaceChildren()
+  $('details').replaceChildren()
+  $('status').textContent = ''
+  if (reset) { rules = []; filter = 'all'; $('search').value = '' }
+}
+
+function panel(id) {
+  const root = $('panel').content.firstElementChild.cloneNode(true)
+  const get = selector => root.querySelector(selector)
+  const area = get('textarea'), file = get('[type=file]'), column = get('.column')
+  const format = get('.format'), header = get('.header'), gutter = get('.gutter')
+  const letter = id.toUpperCase(), title = 'List ' + letter
+  let revision = 0
+  get('.letter').textContent = letter
+  get('h2').textContent = title
+  for (const [el, suffix] of [[area,''],[column,' key'],[header,' header'],[format,' format'],[get('.fileBtn'),' open file']])
+    el.setAttribute('aria-label', title + suffix)
+  $('sources').append(root)
+  function input() {
+    return { text:area.value, column:Number(column.value), format:format.value, header:header.checked }
+  }
+  function numbers() {
+    const start = Math.floor(area.scrollTop / 25)
+    const total = Number(gutter.dataset.total || 1)
+    gutter.textContent = Array.from({length: Math.min(12, Math.max(0,total-start))}, (_,i) => start+i+1).join('\n')
+    gutter.scrollTop = 0
+    gutter.style.transform = 'translateY(-' + area.scrollTop % 25 + 'px)'
+  }
+  function refresh(resetCol = false) {
+    revision++
+    invalidate()
+    const value = area.value
+    gutter.dataset.total = 1 + (value.match(/\n/g)?.length ?? 0)
+    numbers()
+    let width = 1, names = []
+    if (format.value !== 'lines') {
+      try {
+        const parsed = source({ ...input(), column:0 })
+        width = parsed.width
+        names = parsed.names
+      } catch (error) { message(title + ' · ' + error.message) }
+    }
+    const previous = resetCol ? 0 : Number(column.value)
+    column.replaceChildren()
+    for (let i = 0; i < width; i++) {
+      const label = String(i+1) + (names[i] ? ' · ' + names[i].slice(0,50) : '')
+      column.add(new Option(label,String(i)))
+    }
+    column.value = String(previous < width ? previous : 0)
+    column.closest('label').hidden = width === 1
+  }
+  function fill(text, type = 'lines', hasHeader = false, key = 0, filename = '') {
+    area.value = text
+    area.scrollTop = area.scrollLeft = 0
+    format.value = type
+    header.checked = hasHeader
+    get('.filename').textContent = filename
+    refresh(true)
+    if (key < column.length) column.value = String(key)
+  }
+  async function load(file) {
+    if (!file) return
+    const type = file.name.split('.').pop().toLowerCase()
+    const stamp = ++revision
+    try {
+      if (!Object.hasOwn(formats,type)) throw Error('Open a .txt, .csv or .tsv file.')
+      if (file.size > LIMIT) throw Error('Use a file up to 4 MiB.')
+      const text = decode(await file.arrayBuffer())
+      if (stamp !== revision) return
+      if (!text || text.includes('\0')) throw Error('Choose a nonempty UTF-8 text file.')
+      if (area.value && !confirm('Replace the contents of ' + title + '?')) return
+      fill(text,formats[type],false,0,file.name)
+    } catch (error) { if (stamp === revision) message(title + ' · ' + error.message) }
+  }
+  area.onpaste = event => {
+    const text = event.clipboardData?.getData('text/plain')
+    if (!text || text.length < 4096) return
+    event.preventDefault()
+    const next = area.value.slice(0,area.selectionStart) + text + area.value.slice(area.selectionEnd)
+    if (next.length > LIMIT || new TextEncoder().encode(next).length > LIMIT)
+      return message(title + ' · Paste at most 4 MiB.')
+    // Avoid the per-line insertion cost of the browser editing pipeline.
+    area.setRangeText(text,area.selectionStart,area.selectionEnd,'end')
+    area.dispatchEvent(new InputEvent('input',{inputType:'insertFromPaste'}))
+  }
+  area.oninput = event => {
+    get('.filename').textContent = ''
+    if (event.inputType === 'insertFromPaste' && format.value === 'lines' && area.value.includes('\t'))
+      format.value = 'tsv'
+    refresh()
+  }
+  area.onscroll = numbers
+  format.onchange = () => refresh(true)
+  header.onchange = () => refresh()
+  column.onchange = () => invalidate()
+  get('.fileBtn').onclick = () => file.click()
+  file.onchange = () => { load(file.files[0]); file.value = '' }
+  root.ondragover = event => { event.preventDefault(); root.classList.add('drag') }
+  root.ondragleave = () => root.classList.remove('drag')
+  root.ondrop = event => {
+    event.preventDefault()
+    root.classList.remove('drag')
+    if (event.dataTransfer.files.length !== 1) return message('Drop one file into each list.')
+    load(event.dataTransfer.files[0])
+  }
+  fill('')
+  return { input, fill, area }
+}
+const panels = { a:panel('a'), b:panel('b') }
+document.ondragover = document.ondrop = event => event.preventDefault()
+
+function run(changedRule) {
+  if (busy) return
+  const inputs = {a:panels.a.input(), b:panels.b.input()}
+  if (!inputs.a.text && !inputs.b.text) {
+    panels.a.area.focus()
+    return message('Paste a list or choose Try example to get started.')
+  }
+  worker?.terminate()
+  message()
+  loading(true)
+  function failure(reason) {
+    invalidate()
+    message(reason)
+  }
+  try { worker = new Worker(workerUrl) }
+  catch { return failure('Workers are unavailable. Open the downloaded HTML in a current browser.') }
+  worker.onerror = () => failure('Processing stopped. Try smaller lists or reopen this file.')
+  worker.onmessage = ({ data }) => {
+    loading(false)
+    if (data.error) {
+      if (data.exportFailed) { message(data.error); $('error').scrollIntoView({block:'center'}) }
+      else failure(data.error)
+      return
+    }
+    if (data.file) {
+      const url = URL.createObjectURL(data.file)
+      const link = element('a')
+      link.download = 'Rowglint.' + (data.file.type === 'application/json' ? 'json' : 'xlsx')
+      link.href = url
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 30000)
+      $('status').textContent = 'Download requested.'
+      return
+    }
+    report = data.report
+    page = 0
+    render()
+    if (changedRule) $(changedRule).focus({preventScroll:true})
+    else $('results').focus()
+  }
+  worker.postMessage({inputs,rules})
+}
+
+function toggle(text, selected, handler) {
+  const button = element('button',text)
+  button.setAttribute('aria-pressed', String(selected))
+  button.onclick = handler
+  return button
+}
+function render() {
+  $('results').hidden = false
+  const {stats:s,gains,a,b} = report
+  $('summary').replaceChildren()
+  for (const key of ['exact','adjusted','a','b','empty']) {
+    if (key === 'empty' && !s.empty) continue
+    const box = element('div', names[key], 'metric ' + key)
+    box.append(element('strong', s[key].toLocaleString()))
+    $('summary').append(box)
+  }
+  $('status').textContent = [a.total + ' in A', b.total + ' in B', ...Array.from($('summary').children, el=>el.innerText)].join(', ')
+  $('gain').textContent = gains.all < 0 ? 'All options together would lose ' + -gains.all + ' pairs' :
+    gains.all ? 'All options together could add ' + gains.all + ' more pair' + (gains.all===1?'':'s') :
+    'No additional pairs from the remaining options'
+  $('rules').replaceChildren()
+  for (const rule of RULES) {
+    const active = rules.includes(rule)
+    const button = toggle(options[rule],active, () => {
+      if (busy) return
+      rules = active ? rules.filter(r=>r!==rule) : [...rules,rule]
+      run(rule)
+    })
+    button.id = rule
+    button.append(element('b',active ? '✓' : (gains[rule] < 0 ? '' : '+') + (gains[rule] || 0)))
+    $('rules').append(button)
+  }
+  const notes = []
+  if (s.repeats) notes.push('Repeated keys affect ' + s.repeats + ' result rows. Exact pairs go first, then source order. Check View for context.')
+  if (s.empty) notes.push('Blank keys stay unpaired.')
+  if (a.uneven || b.uneven) notes.push('Uneven records: ' + a.uneven + ' in A, ' + b.uneven + ' in B. Check separators.')
+  if (!a.total || !b.total) notes.push('List ' + (!a.total?'A':'B') + ' has no data rows.')
+  $('warning').textContent = notes.join(' ')
+  filters()
+}
+function repeated(item) { return item.countA > 1 || item.countB > 1 }
+function leftover(item) { return item.status === 'a' || item.status === 'b' }
+function filters() {
+  $('filters').replaceChildren()
+  for (const [key,title] of Object.entries({all:'All',a:'Only A',b:'Only B',adjusted:'Adjusted',repeat:'Repeats',empty:'Blank'})) {
+    const button = toggle(title, key === filter, () => {
+      filter = key
+      filters()
+      $(key+'Filter').focus({preventScroll:true})
+    })
+    button.id = key+'Filter'
+    $('filters').append(button)
+  }
+  search()
+}
+function search() {
+  const q = $('search').value.toLowerCase()
+  visible = report.items.filter(item => (filter === 'all' || item.status === filter || (filter === 'repeat' && repeated(item)))
+    && (!q || [item.a,item.b].some(x => x?.key.toLowerCase().includes(q))))
+  page = 0
+  draw()
+}
+function draw() {
+  const start = page * pageSize
+  $('body').replaceChildren()
+  for (const item of visible.slice(start,start+pageSize)) {
+    const tr = element('tr')
+    const outcome = tr.insertCell()
+    outcome.append(element('span',names[item.status],'badge '+item.status))
+    if (repeated(item)) outcome.append(element('small','A ×'+item.countA+' · B ×'+item.countB))
+    for (const record of [item.a,item.b]) {
+      const cell = tr.insertCell()
+      if (!record) { cell.textContent = '—'; continue }
+      const display = record.key.slice(0,256).replace(/[\u200B\u2060\uFEFF]/gu,'⟦·⟧')
+        .replace(/\t/g,'⇥').replace(/\n/g,'↵').replace(/^\s+|\s+$/gu, s=>'␣'.repeat(s.length))
+      const key = element('span',display || '(empty)','clip')
+      key.dir = 'auto'
+      cell.append(key,element('small','Record ' + record.row))
+    }
+    const button = element('button','View')
+    button.onclick = () => trace(item)
+    tr.insertCell().append(button)
+    $('body').append(tr)
+  }
+  if (!visible.length) {
+    const td = $('body').insertRow().insertCell()
+    td.colSpan = 4
+    td.textContent = 'No rows in this view. Check the search or select All.'
+  }
+  $('range').textContent = visible.length ? (start+1) + '–' + Math.min(start+pageSize,visible.length) + ' of ' + visible.length : '0 results'
+  $('prev').disabled = page === 0
+  $('next').disabled = start + pageSize >= visible.length
+  $('copyKeys').disabled = !visible.some(leftover)
+}
+function modal(title, content) {
+  $('dialogTitle').textContent = title
+  $('details').replaceChildren(content)
+  $('modal').showModal()
+  $('modal').scrollTop = 0
+}
+function trace(item) {
+  const content = document.createDocumentFragment()
+  if (item.status === 'adjusted')
+    content.append(element('p','Matched after applying ' + rules.map(r=>options[r]).join(', ') + '.'))
+  if (repeated(item)) content.append(element('p','This key occurs ' + item.countA + ' times in A and ' + item.countB + ' times in B. Only the selected key was compared.'))
+  for (const id of ['a','b']) {
+    const record = item[id]
+    if (!record) continue
+    const {key,cells,row} = record
+    const codes = []
+    for (const c of key) {
+      if (codes.length === 100) { codes.push('…'); break }
+      codes.push('U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'))
+    }
+    content.append(element('h3','List ' + id.toUpperCase() + ' · Record ' + row),
+      element('pre',cells.map((v,i) => (report[id].names[i] || 'Column ' + (i+1)) + ' = ' + JSON.stringify(v)).join('\n')),
+      element('small','Original key · First 100 code points'),element('pre',codes.join(' ') || '(empty)'))
+    if (normalize(key,rules) !== key) content.append(element('pre','After rules: '+JSON.stringify(normalize(key,rules))))
+  }
+  modal(names[item.status],content)
+}
+$('compare').onclick = () => run()
+$('sample').onclick = () => {
+  if (hasData() && !confirm('Replace both lists with the example?')) return
+  panels.a.fill(sample[0],'csv',true,0,'expected.csv')
+  panels.b.fill(sample[1],'csv',true,1,'received.csv')
+  run()
+}
+function hasData() { return panels.a.area.value || panels.b.area.value }
+$('resetBtn').onclick = () => {
+  if (hasData() && !confirm('Clear both lists and the current comparison?')) return
+  panels.a.fill('')
+  panels.b.fill('')
+  panels.a.area.focus()
+}
+$('helpBtn').onclick = () => modal('How it works',$('instructions').content.cloneNode(true))
+$('close').onclick = () => $('modal').close()
+$('prev').onclick = () => { page--; draw() }
+$('next').onclick = () => { page++; draw() }
+$('search').oninput = search
+for (const format of ['xlsx','json']) $(format).onclick = () => {
+  message()
+  loading(true,'Preparing download…')
+  worker.postMessage({format})
+}
+$('copyKeys').onclick = async () => {
+  const keys = visible.filter(leftover).map(item=>(item.a ?? item.b).key)
+  if (keys.some(k => /[\r\n\t]|^[\s\u200B\u2060]*[=+@\-＝＋＠－]/u.test(k)))
+    return modal('Use Save XLSX',element('p','A key contains a tab, line break or possible formula. Use XLSX to keep keys in separate text cells.'))
+  try {
+    await navigator.clipboard.writeText(keys.join('\n'))
+    $('copyKeys').textContent = 'Copied ' + keys.length + ' keys'
+    setTimeout(() => { $('copyKeys').textContent = 'Copy leftovers' },1800)
+  } catch { modal('Clipboard unavailable',element('p','Your browser blocked clipboard access. Save the result as XLSX or JSON.')) }
+}
+document.onkeydown = event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !$('modal').open) {
+    event.preventDefault()
+    run()
+  }
+}
+if (location.hash === '#example' && !hasData()) $('sample').click()
+</script>
+</body></html>

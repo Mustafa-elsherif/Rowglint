@@ -156,8 +156,6 @@ function run(changedRule) {
   message()
   loading(true)
   function failure(reason) {
-    loading(false)
-    message(reason)
     invalidate()
     message(reason)
   }
@@ -351,3 +349,4 @@ document.onkeydown = event => {
     run()
   }
 }
+if (location.hash === '#example' && !hasData()) $('sample').click()

@@ -23,6 +23,7 @@ jobs:
           npm ci --ignore-scripts --no-audit
           npm audit --audit-level=moderate
           node --test test/core.test.js
+          cmp docs/index.html dist/Rowglint.html
           node scripts/scan.js
           node scripts/contrast.js
           node test/browser.js

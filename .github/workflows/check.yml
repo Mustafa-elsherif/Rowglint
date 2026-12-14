@@ -23,6 +23,8 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: node scripts/build.js
+      - run: node scripts/site.js
+      - run: git diff --exit-code -- docs/index.html
       - run: node --test test/core.test.js
       - run: node scripts/scan.js
       - run: node scripts/contrast.js
