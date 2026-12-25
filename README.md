@@ -71,6 +71,8 @@ Outputs JSON to stdout. The sample returns **1** because leftovers exist. **0** 
 
 ## How it works
 
+![How it works. Two lists: Text, CSV or TSV, read by a strict parser. Exact pass: Rows that match to the letter pair first. Loose pass: Then those that differ only by case or space. Queues: A row that is used cannot be used again. Report: Missing, extra and altered, with line numbers.](docs/diagrams/how-it-works.webp)
+
 A strict parser and two passes over indexed queues pair records without sorting or reusing a row. The browser runs comparisons and exports in a dedicated worker. The UI displays 40 results at a time. A deterministic build embeds the code, style, license, icon and example in one file. [Architecture, methodology and benchmarks](ENGINEERING.md)
 
 ## Troubleshooting
